@@ -30,6 +30,8 @@ Capstone project on detecting tilt in poker hand histories. Real hand histories 
 
 - `PokerTilt_Circularity.ipynb`: checks how much the loss-triggered warning depends on tilt always following losses in the simulator, by adding random tilt jumps that are not caused by losses.
 
+- - `PokerTilt_Figures.ipynb`: makes every chart in the final report and the presentation demo (post-loss bet size by loss size, average score around large losses, post-loss fade at both stakes, a single session plot, cost of tilt, and the four demo player trackers). Reads the scored parquet files from `PokerTilt.ipynb`. Set `DATA` and `OUT` in the first cell.
+
 ## Requirements
 
 - Python 3.11 or newer for `parse_poker_tilt.py`, which uses `tomllib`.
