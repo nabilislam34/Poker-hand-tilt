@@ -30,6 +30,49 @@ Capstone project on detecting tilt in poker hand histories. Real hand histories 
 
 - `PokerTilt_Circularity.ipynb`: checks how much the loss-triggered warning depends on tilt always following losses in the simulator, by adding random tilt jumps that are not caused by losses.
 
+## Requirements
+
+- Python 3.11 or newer for `parse_poker_tilt.py`, which uses `tomllib`.
+- Jupyter Notebook or Google Colab to run the `.ipynb` files.
+- Python packages used across the project: `numpy`, `pandas`, `pyarrow` (parquet files), `matplotlib` (plots), `scikit-learn` (models and metrics), `pokerkit` (simulation), and `treys` (bad-beat board enumeration).
+- No database or external service is required. The raw hand histories and large intermediate data files are not included in the repo.
+
+## Installation and setup
+
+1. Get the repository files into a local folder or a Google Colab session.
+2. For a local setup, create a virtual environment and install the packages:
+
+```bash
+python -m venv .venv
+# Windows
+.venv\Scripts\activate
+# macOS or Linux
+source .venv/bin/activate
+
+python -m pip install --upgrade pip
+python -m pip install numpy pandas pyarrow matplotlib scikit-learn pokerkit treys jupyter
+```
+
+3. Start Jupyter from the repository folder:
+
+```bash
+jupyter notebook
+```
+
+4. Put the hand histories or generated parquet/csv files where the notebooks expect them, or update the path variables (`TAG`, `DATA`, `ROOT`, or the Colab Drive path) at the top of each notebook.
+
+Most notebooks use a `TAG` variable to choose the stake: `TAG = ''` for 100NL and `TAG = '200NL'` for replication. Some Colab cells pull a SHA-locked `PokerTilt_Simulation.ipynb` from GitHub so the scoring code stays the same. If you run offline, use a local copy of that same notebook and update the download or path cell.
+
+## Running and using the project
+
+Run notebooks from top to bottom after updating their path settings. A typical order is:
+
+1. **Optional standalone parse:** run `python parse_poker_tilt.py hands.phhs -o poker_tilt_cleaned.csv` to turn one hand-history file into a cleaned player-hand CSV.
+2. **Preprocess raw hands:** open `Poker_Tilt_Preprocessing.ipynb`, set `FOLDER` and `TAG` at the top, and run all cells. This creates the `decisions`, `hands`, and `bets` parquet tables for 100NL, and can be repeated for 200NL.
+3. **Main real-data pipeline:** open `PokerTilt.ipynb`, set `TAG = ''` for 100NL or `TAG = '200NL'` for replication, and run all cells. It writes `bets_scored{SUFFIX}.parquet` and `decision_scores{SUFFIX}.parquet`.
+4. **Real-data analyses:** run the notebooks that match the question: `PokerTilt_RealProxy.ipynb` for next-10-hand results and session end, `PokerTilt_PlayerTracking.ipynb` for single-session tracking, `PokerTilt_Continuous.ipynb` for continuous outcomes and placebo losses, `PokerTilt_Wins_BadBeats.ipynb` for wins and bad beats, and `Poker_Tilt_Demo (1).ipynb` for the presentation demo.
+5. **Simulation:** run `PokerTilt_Simulation.ipynb` to produce the simulated decisions, players, and warning-rule results. Then run `PokerTilt_BettingLine_Improvement.ipynb` for V1 vs V2, `PokerTilt_BettingLine_Ablation.ipynb` for the 20 feature configurations, `PokerTilt_Ablation_Validation.ipynb` for recalibrated validation, and `PokerTilt_Circularity.ipynb` for the random-tilt check.
+
 ## Data files
 
 Hand histories and the parquet/csv outputs are not in the repo. The notebooks read these files:
